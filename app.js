@@ -27,7 +27,7 @@ function setLang(lang) {
     document.getElementById('th-cost-net').innerText = t.thCostNet;
     
     document.getElementById('lbl-profession').innerText = t.lblProfession;
-    document.getElementById('opt-bs').innerText = t.optBS;
+    populateProfessions();
     document.getElementById('lbl-current').innerText = t.lblCurrent;
     document.getElementById('lbl-target').innerText = t.lblTarget;
     document.getElementById('btn-update-prof').innerText = t.btnUpdate;
@@ -186,77 +186,6 @@ function renderFavorTable() {
         tr.innerHTML = crateCellHtml + resourcesHtml;
         tableBody.appendChild(tr);
     });
-}
-
-// --- РЕНДЕР ПРОФЕССИЙ ---
-function renderProfessions() {
-    const t = translations[currentLang];
-    const currentSkill = parseInt(document.getElementById('currentSkill').value) || 1;
-    const targetSkill = parseInt(document.getElementById('targetSkill').value) || 300;
-    const tbody = document.getElementById('profBody');
-    tbody.innerHTML = '';
-
-    let grandTotalCost = 0;
-    let hasMissingPrices = false;
-
-    blacksmithingRoute.forEach(step => {
-        const [start, end, name_ru, name_en, icon, materials, isTrainer] = step;
-        if (end <= currentSkill || start >= targetSkill) return;
-
-        const craftsNeeded = end - start;
-        let stepTotalCost = 0;
-        let materialsHtml = '';
-
-        for (const [matId, qty] of Object.entries(materials)) {
-            const price = getPrice(matId);
-            const totalMatCost = price ? price * qty * craftsNeeded : 0;
-            if (price === null) hasMissingPrices = true;
-            stepTotalCost += totalMatCost;
-            
-            const matName = itemDB[matId] ? itemDB[matId].name_ru : `Item ${matId}`;
-            const matIcon = itemDB[matId] ? itemDB[matId].icon : 'inv_misc_questionmark';
-            const priceDisplay = price !== null ? formatWoWMoney(price) : '—';
-
-            materialsHtml += `
-                <div class="material-item">
-                    <span>
-                        <img src="https://wow.zamimg.com/images/wow/icons/small/${matIcon}.jpg" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 4px;">
-                        ${matName} × ${qty}
-                    </span>
-                    <span class="material-cost">${priceDisplay}</span>
-                </div>
-            `;
-        }
-
-        grandTotalCost += stepTotalCost;
-        const recipeName = currentLang === 'ru' ? name_ru : name_en;
-
-        const tr = document.createElement('tr');
-        tr.className = 'prof-step-row';
-        tr.innerHTML = `
-            <td class="skill-range">${start} - ${end}</td>
-            <td class="recipe-name">
-                <span style="margin-right: 8px;">${isTrainer ? '📖' : '💰'}</span>
-                <img src="https://wow.zamimg.com/images/wow/icons/small/${icon}.jpg" class="item-icon-small">
-                ${recipeName}
-            </td>
-            <td><div class="materials-list">${materialsHtml}</div></td>
-            <td>${craftsNeeded} шт.</td>
-            <td class="material-cost">${stepTotalCost > 0 ? formatWoWMoney(stepTotalCost) : '—'}</td>
-        `;
-        tbody.appendChild(tr);
-    });
-
-    const totalTr = document.createElement('tr');
-    totalTr.className = 'total-cost-row';
-    totalTr.innerHTML = `<td colspan="4" style="text-align: right;">${t.totalRoute}</td><td class="material-cost">${grandTotalCost > 0 ? formatWoWMoney(grandTotalCost) : '—'}</td>`;
-    tbody.appendChild(totalTr);
-
-    if (hasMissingPrices) {
-        const warnTr = document.createElement('tr');
-        warnTr.innerHTML = `<td colspan="5" style="color: var(--red); text-align: center; font-size: 0.9em;">${t.missingPrices}</td>`;
-        tbody.appendChild(warnTr);
-    }
 }
 
 window.onload = () => { 

@@ -16,6 +16,7 @@
         </div>
     </div>
 
+    <p>EU PvE · Horde · <a href="https://umbralmarket.com/forever">Data by Umbral Market</a></p>
     <div class="nav-tabs">
         <button class="nav-btn active" id="btn-tab-favor" onclick="switchTab('favor')">Торговые обязательства</button>
         <button class="nav-btn" id="btn-tab-prof" onclick="switchTab('prof')">Калькулятор профессий</button>
@@ -85,6 +86,10 @@
             <button class="btn" onclick="renderProfessions()" id="btn-update-prof">Обновить</button>
         </div>
 
+        <p id="routeStatus" role="status"></p>
+        <table id="milestones" hidden><thead><tr><th></th><th></th><th></th></tr></thead><tbody></tbody></table>
+        <div id="missingMaterials"></div>
+        <p id="routeNote"></p>
         <table id="profTable">
             <thead>
                 <tr>
@@ -92,6 +97,9 @@
                     <th id="th-recipe">Рецепт</th>
                     <th id="th-mats">Материалы (на 1 крафт)</th>
                     <th id="th-crafts">Крафтов</th>
+                    <th id="th-shopping"></th>
+                    <th><label><input id="all-vendor" type="checkbox"> <span id="label-vendor"></span></label></th>
+                    <th><label><input id="all-auction" type="checkbox"> <span id="label-auction"></span></label></th>
                     <th id="th-total-prof" style="text-align: right;">Общая стоимость</th>
                 </tr>
             </thead>
@@ -109,6 +117,10 @@
 
 <script src="auction-data.js"></script>
 <script src="data.js"></script>
+<script src="professions/allRecipes.js"></script>
+<script src="professions/items.js"></script>
+<script src="professions/sales.js"></script>
+<script src="professions/planner.js"></script>
 <script src="app.js" defer></script>
 </body>
 </html>

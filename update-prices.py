@@ -1,10 +1,9 @@
 import json
-import time
+from pathlib import Path
 import urllib.request
-import urllib.error
+import re
 
-# Настройки
-MARKET = "forever.normal.horde.us" 
+URL = "https://umbralmarket.com/api/forever/v1/items?region=eu&set=B&faction=horde"
 
 # Список всех ID (ящики + ресурсы), которые нужно отслеживать
 ITEM_IDS = [
@@ -17,33 +16,30 @@ ITEM_IDS = [
     4371, 4375, 4382, 10558, 4387, 10559, 10560, 10561, 15994, 18631, 19795, 4359, 4361, 4363, 2996, 2997, 4305, 4339, 14048
 ]
 
-def fetch_price(item_id):
-    url = f"https://auctionhouse.fyi/api/v1/ah/{MARKET}/{item_id}"
-    try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=10) as response:
-            data = json.loads(response.read().decode())
-            if data and data.get('row') and data['row'][0] is not None:
-                return data['row'][0]  # Цена в меди
-    except Exception as e:
-        print(f"Ошибка для ID {item_id}: {e}")
-    return None
-
 def main():
+    request = urllib.request.Request(URL, headers={"User-Agent": "ForeverFaworCalc/2"})
+    with urllib.request.urlopen(request, timeout=90) as response:
+        data = json.load(response)
+    if (data["region"], data["label"], data["faction"]) != ("eu", "PvE", "horde"):
+        raise ValueError("Получен снимок другого рынка")
+    materials = Path("professions/items.js").read_text(encoding="utf-8")
+    wanted = set(ITEM_IDS).union(map(int, json.loads(materials.split("=", 1)[1].strip().rstrip(";"))))
+    recipes = Path("professions/allRecipes.js").read_text(encoding="utf-8")
+    wanted.update(map(int, re.findall(r'(?m)^\s*"?id"?:\s*(\d+)', recipes)))
     prices = {}
-    print("Начинаем сбор цен...")
-    for item_id in ITEM_IDS:
-        price = fetch_price(item_id)
-        if price is not None:
-            prices[str(item_id)] = price
-        time.sleep(0.05) # Пауза, чтобы не забанили
-
-    # Сохраняем в JS-файл
-    js_content = f"window.AUCTION_DATA = {json.dumps(prices, indent=2)};"
-    with open('auction-data.js', 'w', encoding='utf-8') as f:
-        f.write(js_content)
-    
-    print(f"Готово! Собрано цен: {len(prices)}")
+    fields = data["fields"]
+    for row in data["rows"]:
+        item = dict(zip(fields, row))
+        key, price = item["id"], item["minp"]
+        if key in wanted and item["qty"] and price and price > 0:
+            prices[key] = min(price, prices.get(key, price))
+    if not prices:
+        raise ValueError("Пустой снимок рынка")
+    path = Path("auction-data.js")
+    temp = path.with_suffix(".tmp")
+    temp.write_text(f"window.AUCTION_DATA = {json.dumps(prices, indent=2, sort_keys=True)};", encoding="utf-8")
+    temp.replace(path)
+    print(f"EU PvE Horde: {len(prices)} / {len(wanted)}")
 
 if __name__ == "__main__":
     main()

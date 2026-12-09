@@ -96,3 +96,8 @@ th { background-color: #313244; position: sticky; top: 0; z-index: 10; user-sele
 .th-resources-inner { display: flex; align-items: center; width: 100%; }
 .th-res-name { flex: 1; text-align: left; min-width: 200px; }
 .th-price-info { display: flex; gap: 10px; min-width: 450px; justify-content: flex-end; }
+#routeNote, #profBody small { color: #a6adc8; }
+#profBody small { display: block; margin-top: 4px; }
+#profTable td:last-child { text-align: right; }
+#profTable td:first-child { white-space: nowrap; }
+#tab-prof { overflow-x: auto; }
